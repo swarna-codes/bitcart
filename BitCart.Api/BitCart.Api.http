@@ -1,0 +1,11 @@
+@BitCart.Api_HostAddress = http://localhost:5062
+
+GET {{BitCart.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{BitCart.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

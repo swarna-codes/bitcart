@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../BitCart.Tests/BitCart.Tests.csproj" />
+  <Project Path="BitCart.Api.csproj" />
+</Solution>
