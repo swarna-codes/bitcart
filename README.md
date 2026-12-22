@@ -134,7 +134,7 @@ The project is designed to explore backend development, RESTful API design, data
 
 
 
-&#x20;   git clone <repository-url>
+&#x20;   git clone https://github.com/swarna-codes/bitcart.git
 
 
 
