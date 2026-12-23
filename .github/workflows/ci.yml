@@ -27,3 +27,9 @@ jobs:
 
       - name: Run tests with coverage
         run: dotnet test BitCart.Tests/BitCart.Tests.csproj --no-build --collect:"XPlat Code Coverage"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitcart-coverage
+          path: BitCart.Tests/TestResults/**/coverage.cobertura.xml
