@@ -26,7 +26,7 @@ jobs:
         run: dotnet build BitCart.Api/BitCart.Api.slnx --no-restore
 
       - name: Run tests with coverage
-        run: dotnet test BitCart.Tests/BitCart.Tests.csproj --no-build --collect:"XPlat Code Coverage"
+        run: dotnet test BitCart.Tests/BitCart.Tests.csproj --no-build --settings BitCart.Tests/coverlet.runsettings --collect:"XPlat Code Coverage"
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
