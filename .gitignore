@@ -489,4 +489,4 @@ $RECYCLE.BIN/
 # Generated HTML coverage reports
 coveragereport/
 
-temp.txt
+/_dev
