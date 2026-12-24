@@ -1,0 +1,19 @@
+services:
+  bitcart-api:
+    image: ghcr.io/swarna-codes/bitcart/bitcart-api:1.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bitcart-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DatabaseProvider=Sqlite
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/bitcart.db
+    volumes:
+      - sqlite_data:/app/data
+
+volumes:
+  sqlite_data:

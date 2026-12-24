@@ -10,8 +10,22 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+//builder.Services.AddDbContext<BitCartDbContext>(options =>
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+var dbProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<BitCartDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlite(connectionString);
+    }
+    else
+    {
+        options.UseSqlServer(connectionString);
+    }
+});
 
 builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<OrderService>();
@@ -65,7 +79,35 @@ using (var scope = app.Services.CreateScope())
                 }
             }
         }
-    }    
+    }
+    else if (db.Database.IsSqlite())
+    {
+        if (!app.Environment.IsEnvironment("Testing"))
+        {
+            var dataDir = Path.Combine(AppContext.BaseDirectory, "data");
+            Directory.CreateDirectory(dataDir);
+
+            db.Database.EnsureCreated();
+
+            if (!db.Products.Any())
+            {
+                var seedFile = Path.Combine(AppContext.BaseDirectory, "SeedData", "MasterData.sql");
+                if (File.Exists(seedFile))
+                {
+                    var rawSql = File.ReadAllText(seedFile);
+                    var sqliteInsert = rawSql
+                        .Replace("IF NOT EXISTS (SELECT 1 FROM [Products])\r\nBEGIN", "")
+                        .Replace("IF NOT EXISTS (SELECT 1 FROM [Products])\nBEGIN", "")
+                        .Replace("END", "")
+                        .Replace("INSERT INTO [Products]", "INSERT OR IGNORE INTO [Products]")
+                        .Replace(", N'", ", '")
+                        .Replace("(N'", "('");
+
+                    db.Database.ExecuteSqlRaw(sqliteInsert);
+                }
+            }
+        }
+    }
 }
 
 app.Run();

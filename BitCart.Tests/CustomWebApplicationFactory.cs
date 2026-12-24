@@ -20,6 +20,8 @@ namespace BitCart.Tests
         }
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Testing");
+
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<DbContextOptions<BitCartDbContext>>();
