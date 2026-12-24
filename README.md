@@ -1,274 +1,184 @@
-\# BitCart 🛒
-
-
+BitCart 🛒
 
 BitCart is a headless commerce application built using ASP.NET Core Minimal APIs.
+The project is designed to explore backend development, RESTful API design, database management, authentication, containerization, and automated CI/CD using industry-standard practices.
 
+Tech Stack
 
+• C# / .NET 11
+• ASP.NET Core Minimal APIs
+• Entity Framework Core
+• SQL Server
+• ASP.NET Core Identity
+• xUnit & SQLite In-Memory (Integration Testing)
+• Swagger / OpenAPI
+• Docker & Docker Compose
+• GitHub Actions & GitHub Container Registry (ghcr.io)
 
-The project is designed to explore backend development, RESTful API design, database management, authentication, and automated testing using industry-standard practices.
+Features
 
 
+Product Catalog
 
-\## Tech Stack
+• Retrieve all products
+• Retrieve a product by ID
 
+Shopping Cart
 
+• Create guest shopping carts
+• Add products and update quantities
+• Retrieve cart details
+• Calculate cart totals using current product prices
+• Validate products before adding them
+• Secure guest-cart ownership using tokens
 
-\- C# / .NET 11
+Order Management
 
-\- ASP.NET Core Minimal APIs
+• Place orders from existing carts
+• Preserve product prices at order creation
+• Clear cart after successful order placement
+• Validate cart ownership
+• Create orders with Pending status
 
-\- Entity Framework Core
+Authentication & Authorization
 
-\- SQL Server
+• User registration and login using ASP.NET Core Identity
+• Bearer token authentication
+• Protected order endpoints
+• Guest cart claiming during checkout
 
-\- ASP.NET Core Identity
+Project Structure
 
-\- xUnit
+text
+.github/
+  workflows/
+    ci.yml
+    docker-publish.yml
+BitCart.Api/
+  Data/
+  Dtos/
+  Endpoints/
+  Models/
+  Services/
+  Migrations/
+  SeedData/
+BitCart.Tests/
+  Integration tests
+  Test database configuration
+Dockerfile
+docker-compose.yml
+docker-compose.prod.yml
+.env.example
+Use code with caution.
 
-\- SQLite In-Memory (Integration Testing)
+Getting Started
 
-\- Swagger / OpenAPI
 
+Option A: Run with Docker (Recommended)
 
+You can run BitCart with SQL Server in containers without installing the .NET 11 SDK or SQL Server LocalDB.
 
-\## Features
+1. Configure Environment Variables
 
+Copy .env.example to .env and set a strong SQL Server password:
+bash
+cp .env.example .env
+Use code with caution.
 
+2. Start the Containers
 
-\### Product Catalog
+• Using the pre-built image from GitHub Container Registry (v1.0.0):bash
+docker compose -f docker-compose.prod.yml up -d
+Use code with caution.
+• Or build from local source code:bash
+docker compose up -d --build
+Use code with caution.
+On startup, the API automatically waits for SQL Server to become healthy, applies Entity Framework Core migrations, and seeds 100 sample master products.
+• API Base URL: http://localhost:8080
+• Swagger UI: http://localhost:8080/swagger (enabled when ASPNETCORE_ENVIRONMENT=Development)
 
-\- Retrieve all products
+Option B: Run Locally Without Docker
 
-\- Retrieve a product by ID
 
+Prerequisites
 
+• .NET 11 SDK
+• SQL Server LocalDB
+• Visual Studio or VS Code
 
-\### Shopping Cart
+1. Clone the repository
 
-\- Create guest shopping carts
+bash
+git clone https://github.com/swarna-codes/bitcart.git
+Use code with caution.
 
-\- Add products and update quantities
-
-\- Retrieve cart details
-
-\- Calculate cart totals using current product prices
-
-\- Validate products before adding them
-
-\- Secure guest-cart ownership using tokens
-
-
-
-\### Order Management
-
-\- Place orders from existing carts
-
-\- Preserve product prices at order creation
-
-\- Clear cart after successful order placement
-
-\- Validate cart ownership
-
-\- Create orders with Pending status
-
-
-
-\### Authentication \& Authorization
-
-\- User registration and login using ASP.NET Core Identity
-
-\- Bearer token authentication
-
-\- Protected order endpoints
-
-\- Guest cart claiming during checkout
-
-
-
-\## Project Structure
-
-
-
-&#x20;   BitCart.Api/
-
-&#x20;     Data/
-
-&#x20;     Dtos/
-
-&#x20;     Endpoints/
-
-&#x20;     Models/
-
-&#x20;     Services/
-
-&#x20;     Migrations/
-
-
-
-&#x20;   BitCart.Tests/
-
-&#x20;     Integration tests
-
-&#x20;     Test database configuration
-
-
-
-\## Getting Started
-
-
-
-\### Prerequisites
-
-
-
-\- .NET 11 SDK
-
-\- SQL Server LocalDB
-
-\- Visual Studio or VS Code
-
-
-
-\### 1. Clone the repository
-
-
-
-&#x20;   git clone https://github.com/swarna-codes/bitcart.git
-
-
-
-\### 2. Configure the database
-
-
+2. Configure the database
 
 Update the connection string in:
+text
+BitCart.Api/appsettings.json
+Use code with caution.
 
+3. Apply database migrations
 
+bash
+cd BitCart.Api
+dotnet ef database update
+Use code with caution.
 
-&#x20;   BitCart.Api/appsettings.json
+4. Run the application
 
-
-
-\### 3. Apply database migrations
-
-
-
-&#x20;   cd BitCart.Api
-
-&#x20;   dotnet ef database update
-
-
-
-\### 4. Run the application
-
-
-
-&#x20;   dotnet run
-
-
-
+bash
+dotnet run
+Use code with caution.
 Open the Swagger UI using the URL configured for your development environment.
 
-
-
-\## Running Tests
-
-
+Running Tests
 
 From the BitCart.Tests directory:
+bash
+dotnet test
+Use code with caution.
 
+Generate Code Coverage
 
-
-&#x20;   dotnet test
-
-
-
-\### Generate Code Coverage
-
-
-
-&#x20;   dotnet test --collect:"XPlat Code Coverage"
-
-
-
+bash
+dotnet test --collect:"XPlat Code Coverage"
+Use code with caution.
 Generate an HTML report using ReportGenerator:
-
-
-
-&#x20;   reportgenerator -reports:"TestResults/\*\*/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html
-
-
-
+bash
+reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html
+Use code with caution.
 Open:
+text
+coveragereport/index.html
+Use code with caution.
 
-
-
-&#x20;   coveragereport/index.html
-
-
-
-\## Testing
-
-
+Testing
 
 BitCart includes automated integration tests covering:
-
-
-
-\- Product API endpoints
-
-\- Shopping cart operations
-
-\- Cart ownership validation
-
-\- Order placement
-
-\- Authentication and authorization
-
-
-
+• Product API endpoints
+• Shopping cart operations
+• Cart ownership validation
+• Order placement
+• Authentication and authorization
 Tests use SQLite in-memory databases to avoid modifying the development database.
 
+Future Enhancements
 
+• Payment integration
+• Inventory management
+• Order lifecycle management
+• Discounts and tax calculations
+• Improved centralized error handling
 
-\## Future Enhancements
-
-
-
-\- Payment integration
-
-\- Inventory management
-
-\- Order lifecycle management
-
-\- Discounts and tax calculations
-
-\- Improved centralized error handling
-
-\- CI/CD pipeline integration
-
-
-
-\## Project Status
-
-
+Project Status
 
 MVP development in progress.
-
-
-
 Current test results:
+• 47 tests passing
+• Approximately 89% code coverage
 
-\- 47 tests passing
-
-\- Approximately 89% code coverage
-
-
-
-\## Purpose
-
-
+Purpose
 
 BitCart is a personal learning project focused on building maintainable, secure, and testable backend applications using modern .NET technologies.
-

@@ -1,0 +1,32 @@
+services:
+  bitcart-api:
+    image: ghcr.io/swarna-codes/bitcart/bitcart-api:1.0.0
+    container_name: bitcart-api
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=bitcart-db;Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;
+    depends_on:
+      bitcart-db:
+        condition: service_healthy
+
+  bitcart-db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: bitcart-db
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  sqlserver_data:
