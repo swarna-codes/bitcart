@@ -1,0 +1,10 @@
+**/.git
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/TestResults
+Dockerfile
+.dockerignore
+# dotenv files
+.env

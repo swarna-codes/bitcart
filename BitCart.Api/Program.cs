@@ -46,6 +46,28 @@ app.MapOrderEndpoints();
 
 app.MapIdentityApi<ApplicationUser>();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BitCartDbContext>();
+    if (db.Database.IsSqlServer())
+    {
+        db.Database.Migrate();
+
+        var seedFolder = Path.Combine(AppContext.BaseDirectory, "SeedData");
+        if (Directory.Exists(seedFolder))
+        {
+            foreach (var file in Directory.GetFiles(seedFolder, "*.sql").OrderBy(f => f))
+            {
+                var sql = File.ReadAllText(file);
+                if (!string.IsNullOrWhiteSpace(sql))
+                {
+                    db.Database.ExecuteSqlRaw(sql);
+                }
+            }
+        }
+    }    
+}
+
 app.Run();
 
 public partial class Program { }
