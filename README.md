@@ -1,19 +1,24 @@
 BitCart 🛒
 
-BitCart is a headless commerce application built using ASP.NET Core Minimal APIs.
-The project is designed to explore backend development, RESTful API design, database management, authentication, containerization, and automated CI/CD using industry-standard practices.
+BitCart is a headless commerce application built using ASP.NET Core Minimal APIs. The project is designed to explore backend development, RESTful API design, database management, authentication, containerization, and automated CI/CD using industry-standard practices.
 
 Tech Stack
 
 • C# / .NET 11
 • ASP.NET Core Minimal APIs
 • Entity Framework Core
-• SQL Server
+• SQL Server & SQLite (Multi-Database Architecture)
 • ASP.NET Core Identity
 • xUnit & SQLite In-Memory (Integration Testing)
 • Swagger / OpenAPI
 • Docker & Docker Compose
 • GitHub Actions & GitHub Container Registry (ghcr.io)
+
+Database Architecture
+
+BitCart supports a multi-database setup configured via the DatabaseProvider environment variable:
+• SQL Server (Default): Configured for full-featured local development and multi-container setups.
+• SQLite (DatabaseProvider=Sqlite): Designed for lightweight, single-container cloud hosting (such as AWS t3.micro instances) where running a separate database container is too resource-heavy.
 
 Features
 
@@ -68,6 +73,7 @@ BitCart.Tests/
 Dockerfile
 docker-compose.yml
 docker-compose.prod.yml
+docker-compose.sqlite.yml
 .env.example
 Use code with caution.
 
@@ -76,24 +82,29 @@ Getting Started
 
 Option A: Run with Docker (Recommended)
 
-You can run BitCart with SQL Server in containers without installing the .NET 11 SDK or SQL Server LocalDB.
+You can run BitCart in containers without installing the .NET 11 SDK or SQL Server LocalDB.
 
 1. Configure Environment Variables
 
-Copy .env.example to .env and set a strong SQL Server password:
+Copy .env.example to .env and configure your environment settings:
 bash
 cp .env.example .env
 Use code with caution.
 
 2. Start the Containers
 
-• Using the pre-built image from GitHub Container Registry (v1.0.0):bash
+• Lightweight Single-Container Deployment (SQLite):
+Ideal for low-memory cloud environments like AWS t3.micro (sets DatabaseProvider=Sqlite and runs without a separate SQL Server container):bash
+docker compose -f docker-compose.sqlite.yml up -d
+Use code with caution.
+• Full Multi-Container Deployment (SQL Server - Pre-built Image):
+Uses the pre-built image from GitHub Container Registry:bash
 docker compose -f docker-compose.prod.yml up -d
 Use code with caution.
-• Or build from local source code:bash
+• Full Multi-Container Deployment (SQL Server - Build Locally):bash
 docker compose up -d --build
 Use code with caution.
-On startup, the API automatically waits for SQL Server to become healthy, applies Entity Framework Core migrations, and seeds 100 sample master products.
+On startup, the API automatically prepares the database, applies Entity Framework Core migrations, and seeds 100 sample master products.
 • API Base URL: http://localhost:8080
 • Swagger UI: http://localhost:8080/swagger (enabled when ASPNETCORE_ENVIRONMENT=Development)
 
@@ -103,7 +114,7 @@ Option B: Run Locally Without Docker
 Prerequisites
 
 • .NET 11 SDK
-• SQL Server LocalDB
+• SQL Server LocalDB (or SQLite if overriding DatabaseProvider=Sqlite)
 • Visual Studio or VS Code
 
 1. Clone the repository
@@ -174,8 +185,7 @@ Future Enhancements
 
 Project Status
 
-MVP development in progress.
-Current test results:
+MVP development in progress. Current test results:
 • 47 tests passing
 • Approximately 89% code coverage
 
